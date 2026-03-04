@@ -12,20 +12,37 @@ interface ChatMessageProps {
 export default function ChatMessage({ role, content }: ChatMessageProps) {
   const isUser = role === 'user';
 
+  const [copied, setCopied] = useState(false);
+
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4 animate-fadeIn`}>
       <div
-        className={`max-w-[80%] rounded-lg px-4 py-3 ${
+        className={`max-w-[80%] rounded-lg px-4 py-3 relative ${
           isUser
             ? 'bg-blue-600 text-white'
-            : 'bg-gray-800 text-gray-100 border border-gray-700'
+            : 'bg-transparent text-gray-100'
         }`}
       >
         {isUser ? (
           <p className="whitespace-pre-wrap">{content}</p>
         ) : (
-          <div className="prose prose-invert prose-sm max-w-none">
-            <ReactMarkdown
+          <>
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(content);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              className="absolute right-2 bottom-2 p-1.5 rounded bg-[#1f1f1f] text-white hover:bg-[#2a2a2a] transition-colors"
+              aria-label="Copy answer"
+              title={copied ? 'Copied' : 'Copy'}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="14" height="14" viewBox="0 0 640 640" className="text-white">
+                <path fill="currentColor" d="M480 400H288c-8.8 0-16-7.2-16-16V128c0-8.8 7.2-16 16-16h133.5c4.2 0 8.3 1.7 11.3 4.7l58.5 58.5c3 3 4.7 7.1 4.7 11.3V384c0 8.8-7.2 16-16 16m-192 48h192c35.3 0 64-28.7 64-64V186.5c0-17-6.7-33.3-18.7-45.3l-58.6-58.5c-12-12-28.2-18.7-45.2-18.7H288c-35.3 0-64 28.7-64 64v256c0 35.3 28.7 64 64 64M160 192c-35.3 0-64 28.7-64 64v256c0 35.3 28.7 64 64 64h192c35.3 0 64-28.7 64-64v-16h-48v16c0 8.8-7.2 16-16 16H160c-8.8 0-16-7.2-16-16V256c0-8.8 7.2-16 16-16h16v-48z"></path>
+              </svg>
+            </button>
+            <div className="prose prose-invert prose-sm max-w-none">
+              <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
                 h1: ({ node, ...props }) => <h1 className="text-xl font-bold mb-2 mt-4" {...props} />,
@@ -74,6 +91,7 @@ export default function ChatMessage({ role, content }: ChatMessageProps) {
               {content}
             </ReactMarkdown>
           </div>
+          </>
         )}
       </div>
     </div>
